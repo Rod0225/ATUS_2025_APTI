@@ -49,7 +49,7 @@ if not ent_df.empty:
         sub_df = filtered_df if selected_ent == "Todas las entidades" else filtered_df[filtered_df["ENTIDAD"] == selected_ent]
         mun_df = aggregate_by_municipality(sub_df, top_n=15)
         if not mun_df.empty:
-            mun_df["Municipio"] = mun_df["CVEGEO_STR"] + " - " + mun_df["ENTIDAD"]
+            mun_df["Municipio"] = mun_df["CVEGEO_STR"].astype(str) + " - " + mun_df["ENTIDAD"].astype(str)
             titulo_mun = (
                 f"Top 15 municipios en {selected_ent}"
                 if selected_ent != "Todas las entidades"

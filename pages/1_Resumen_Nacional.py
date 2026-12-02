@@ -46,7 +46,7 @@ with col_c:
         )
 with col_d:
     if not mun_df.empty:
-        mun_df["Etiqueta"] = mun_df["CVEGEO_STR"] + " (" + mun_df["ENTIDAD"] + ")"
+        mun_df["Etiqueta"] = mun_df["CVEGEO_STR"].astype(str) + " (" + mun_df["ENTIDAD"].astype(str) + ")"
         st.plotly_chart(
             plot_horizontal_bar(mun_df, "Siniestros", "Etiqueta", "Top 15 municipios (CVEGEO)"),
             use_container_width=True,
