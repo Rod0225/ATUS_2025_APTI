@@ -17,11 +17,12 @@ from src.preprocessing import preprocess_atus_data
 
 
 @st.cache_data(show_spinner="Cargando y procesando datos ATUS 2025...")
-def get_datasets() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Carga el CSV original y devuelve (raw_df, processed_df) cacheados."""
+def get_datasets() -> tuple[None, pd.DataFrame]:
+    """Carga el CSV original, lo preprocesa con tipos optimizados y libera el crudo de caché."""
     raw_df = load_raw_data()
     proc_df = preprocess_atus_data(raw_df)
-    return raw_df, proc_df
+    del raw_df
+    return None, proc_df
 
 
 def _init_filter_session() -> None:

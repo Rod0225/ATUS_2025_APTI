@@ -76,6 +76,13 @@ def preprocess_atus_data(raw_df: pd.DataFrame) -> pd.DataFrame:
             "Tarde (12:00-17:59)",
             "Noche (18:00-23:59)",
         ]
-        df["FRANJA_HORARIA"] = pd.cut(df["ID_HORA"], bins=bins, labels=labels).astype(str)
+        df["FRANJA_HORARIA"] = pd.cut(df["ID_HORA"], bins=bins, labels=labels)
+
+    # Optimización de memoria para entornos con RAM limitada (ej. Streamlit Cloud)
+    for col in df.select_dtypes(include=["object", "string"]).columns:
+        if col != "CVEGEO_STR":
+            df[col] = df[col].astype("category")
+    for col in df.select_dtypes(include=["int64"]).columns:
+        df[col] = pd.to_numeric(df[col], downcast="integer")
 
     return df

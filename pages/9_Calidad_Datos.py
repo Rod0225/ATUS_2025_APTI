@@ -2,13 +2,13 @@
 
 import plotly.express as px
 import streamlit as st
+from src.data_loader import load_raw_data
 from src.data_validation import compute_data_quality_summary
-from src.ui_helpers import get_datasets
 
 st.set_page_config(page_title="Calidad de Datos", layout="wide")
 st.title("Calidad e Integridad del Conjunto de Datos (CSV Original)")
 
-raw_df, _ = get_datasets()
+raw_df = load_raw_data()
 summary = compute_data_quality_summary(raw_df)
 
 c1, c2, c3, c4 = st.columns(4)
