@@ -50,7 +50,7 @@ with c_left:
     monthly_df = aggregate_by_month(filtered_df)
     if not monthly_df.empty:
         fig_month = plot_monthly_trend(monthly_df, "Siniestros")
-        st.plotly_chart(fig_month, use_container_width=True)
+        st.plotly_chart(fig_month, width="stretch")
         render_chart_export_buttons(fig_month, "resumen_mensual")
 
 with c_right:
@@ -58,7 +58,7 @@ with c_right:
         fig_tipo = plot_distribution_pie_or_bar(
             filtered_df["TIPACCID"], "Distribución por tipo de siniestro"
         )
-        st.plotly_chart(fig_tipo, use_container_width=True)
+        st.plotly_chart(fig_tipo, width="stretch")
         render_chart_export_buttons(fig_tipo, "resumen_tipos")
 
 ent_df = aggregate_by_entity(filtered_df)
@@ -66,7 +66,7 @@ if not ent_df.empty:
     fig_ent = plot_horizontal_bar(
         ent_df.head(15), "Siniestros", "ENTIDAD", "Top 15 entidades por cantidad de siniestros"
     )
-    st.plotly_chart(fig_ent, use_container_width=True)
+    st.plotly_chart(fig_ent, width="stretch")
 
 st.markdown("---")
 st.subheader("Exportación del resumen actual")
