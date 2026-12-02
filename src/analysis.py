@@ -9,7 +9,7 @@ def aggregate_by_month(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty or "MES" not in df.columns:
         return pd.DataFrame()
     agg = (
-        df.groupby("MES", as_index=False)
+        df.groupby("MES", as_index=False, observed=True)
         .agg(
             Siniestros=("MES", "size"),
             Fallecidos=("TOTAL_MUERTOS", "sum"),
@@ -32,6 +32,7 @@ def aggregate_by_weekday_hour(df: pd.DataFrame) -> pd.DataFrame:
         values="MES",
         aggfunc="count",
         fill_value=0,
+        observed=True,
     )
     ordered_days = [d for d in DIAS_SEMANA_ORDEN if d in piv.index]
     return piv.reindex(ordered_days)
@@ -42,7 +43,7 @@ def aggregate_by_entity(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty or "ENTIDAD" not in df.columns:
         return pd.DataFrame()
     agg = (
-        df.groupby(["CVE_ENT", "ENTIDAD"], as_index=False)
+        df.groupby(["CVE_ENT", "ENTIDAD"], as_index=False, observed=True)
         .agg(
             Siniestros=("ENTIDAD", "size"),
             Fallecidos=("TOTAL_MUERTOS", "sum"),
@@ -61,7 +62,7 @@ def aggregate_by_municipality(df: pd.DataFrame, top_n: int = 20) -> pd.DataFrame
     if df.empty or "CVEGEO_STR" not in df.columns:
         return pd.DataFrame()
     agg = (
-        df.groupby(["CVEGEO_STR", "ENTIDAD"], as_index=False)
+        df.groupby(["CVEGEO_STR", "ENTIDAD"], as_index=False, observed=True)
         .agg(
             Siniestros=("CVEGEO_STR", "size"),
             Fallecidos=("TOTAL_MUERTOS", "sum"),

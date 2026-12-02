@@ -18,7 +18,7 @@ metric_col = st.selectbox("Métrica comparativa", ["Siniestros", "Fallecidos", "
 if selected:
     sub = filtered_df[filtered_df["ENTIDAD"].isin(selected)]
     comp = (
-        sub.groupby("ENTIDAD", as_index=False)
+        sub.groupby("ENTIDAD", as_index=False, observed=True)
         .agg(
             Siniestros=("ENTIDAD", "size"),
             Fallecidos=("TOTAL_MUERTOS", "sum"),
