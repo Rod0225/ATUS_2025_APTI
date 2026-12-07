@@ -194,3 +194,106 @@ def plot_animated_monthly_entities(df: pd.DataFrame, top_n: int = 10) -> go.Figu
     )
     fig.update_layout(template="plotly_white", showlegend=False, yaxis_title="", height=460)
     return fig
+
+
+def plot_animated_hourly_by_month(df: pd.DataFrame) -> go.Figure:
+    """Gráfica animada de distribución horaria (0-23h) mes a mes."""
+    from src.data_loader import MESES_ES
+
+    if df.empty or not {"MES", "ID_HORA"}.issubset(df.columns):
+        return go.Figure()
+
+    grouped = (
+        df.groupby(["MES", "ID_HORA"], as_index=False, observed=True)
+        .size()
+        .rename(columns={"size": "Siniestros"})
+    )
+    grouped["Mes"] = grouped["MES"].map(MESES_ES)
+    grouped = grouped.sort_values(["MES", "ID_HORA"])
+    max_val = max(int(grouped["Siniestros"].max()) * 1.1, 10)
+
+    fig = px.bar(
+        grouped,
+        x="ID_HORA",
+        y="Siniestros",
+        animation_frame="Mes",
+        range_y=[0, max_val],
+        title="Distribución horaria animada por mes (2025)",
+        labels={"ID_HORA": "Hora del día", "Siniestros": "Siniestros"},
+        color_discrete_sequence=[COLOR_SECONDARY],
+    )
+    fig.update_layout(template="plotly_white", xaxis=dict(dtick=1))
+    return fig
+
+
+def plot_animated_victims_by_role(df: pd.DataFrame) -> go.Figure:
+    """Gráfica animada mes a mes de víctimas (fallecidos y lesionados) por rol."""
+    from src.data_loader import MESES_ES
+
+    if df.empty or "MES" not in df.columns:
+        return go.Figure()
+
+    roles = [
+        ("Conductor", "CONDMUERTO", "CONDHERIDO"),
+        ("Pasajero", "PASAMUERTO", "PASAHERIDO"),
+        ("Peatón", "PEATMUERTO", "PEATHERIDO"),
+        ("Ciclista", "CICLMUERTO", "CICLHERIDO"),
+        ("Otro", "OTROMUERTO", "OTROHERIDO"),
+    ]
+    rows = []
+    for mes_val, grp in df.groupby("MES", observed=True):
+        mes_name = MESES_ES.get(int(mes_val), str(mes_val))
+        for label, m_col, h_col in roles:
+            m_sum = int(grp[m_col].sum()) if m_col in grp.columns else 0
+            h_sum = int(grp[h_col].sum()) if h_col in grp.columns else 0
+            rows.append({"MES": int(mes_val), "Mes": mes_name, "Rol": label, "Tipo": "Fallecidos", "Personas": m_sum})
+            rows.append({"MES": int(mes_val), "Mes": mes_name, "Rol": label, "Tipo": "Lesionados", "Personas": h_sum})
+
+    res = pd.DataFrame(rows).sort_values("MES")
+    max_val = max(int(res["Personas"].max()) * 1.1, 10)
+    fig = px.bar(
+        res,
+        x="Rol",
+        y="Personas",
+        color="Tipo",
+        barmode="group",
+        animation_frame="Mes",
+        range_y=[0, max_val],
+        title="Víctimas por rol en la vía pública (animación mensual)",
+        color_discrete_sequence=[COLOR_ACCENT, COLOR_WARNING],
+    )
+    fig.update_layout(template="plotly_white")
+    return fig
+
+
+def plot_animated_monthly_category(df: pd.DataFrame, col: str, title: str) -> go.Figure:
+    """Gráfica animada mes a mes para cualquier variable categórica."""
+    from src.data_loader import MESES_ES
+
+    if df.empty or not {"MES", col}.issubset(df.columns):
+        return go.Figure()
+
+    grouped = (
+        df.groupby(["MES", col], as_index=False, observed=True)
+        .size()
+        .rename(columns={"size": "Siniestros"})
+    )
+    grouped["Mes"] = grouped["MES"].map(MESES_ES)
+    grouped[col] = grouped[col].astype(str)
+    grouped = grouped.sort_values(["MES", "Siniestros"], ascending=[True, True])
+    max_val = max(int(grouped["Siniestros"].max()) * 1.1, 10)
+
+    fig = px.bar(
+        grouped,
+        x="Siniestros",
+        y=col,
+        orientation="h",
+        animation_frame="Mes",
+        animation_group=col,
+        range_x=[0, max_val],
+        color=col,
+        title=title,
+        color_discrete_sequence=PALETTE,
+    )
+    fig.update_layout(template="plotly_white", showlegend=False, yaxis_title="")
+    return fig

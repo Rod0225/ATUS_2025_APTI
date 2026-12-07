@@ -4,7 +4,7 @@ import plotly.express as px
 import streamlit as st
 from src.analysis import aggregate_victims_by_role
 from src.ui_helpers import get_datasets, render_global_sidebar
-from src.visualizations import plot_distribution_pie_or_bar
+from src.visualizations import plot_animated_victims_by_role, plot_distribution_pie_or_bar
 
 st.set_page_config(page_title="Análisis de Personas", layout="wide")
 st.title("Análisis de Personas Involucradas y Víctimas")
@@ -43,3 +43,6 @@ with c2:
         )
         fig_age.update_layout(template="plotly_white", showlegend=False)
         st.plotly_chart(fig_age, use_container_width=True)
+
+if not filtered_df.empty:
+    st.plotly_chart(plot_animated_victims_by_role(filtered_df), use_container_width=True)

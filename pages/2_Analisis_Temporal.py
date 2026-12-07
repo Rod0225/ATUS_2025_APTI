@@ -5,7 +5,7 @@ import streamlit as st
 from src.analysis import aggregate_by_month, aggregate_by_weekday_hour
 from src.data_loader import DIAS_SEMANA_ORDEN
 from src.ui_helpers import get_datasets, render_global_sidebar
-from src.visualizations import plot_monthly_trend, plot_weekday_hour_heatmap
+from src.visualizations import plot_animated_hourly_by_month, plot_monthly_trend, plot_weekday_hour_heatmap
 
 st.set_page_config(page_title="Análisis Temporal", layout="wide")
 st.title("Análisis Temporal")
@@ -45,3 +45,6 @@ with c2:
 piv = aggregate_by_weekday_hour(filtered_df)
 if not piv.empty:
     st.plotly_chart(plot_weekday_hour_heatmap(piv), use_container_width=True)
+
+if not filtered_df.empty:
+    st.plotly_chart(plot_animated_hourly_by_month(filtered_df), use_container_width=True)

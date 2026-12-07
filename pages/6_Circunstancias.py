@@ -3,7 +3,7 @@
 import plotly.express as px
 import streamlit as st
 from src.ui_helpers import get_datasets, render_global_sidebar
-from src.visualizations import plot_distribution_pie_or_bar
+from src.visualizations import plot_animated_monthly_category, plot_distribution_pie_or_bar
 
 st.set_page_config(page_title="Circunstancias", layout="wide")
 st.title("Circunstancias de los Siniestros")
@@ -46,3 +46,10 @@ if not filtered_df.empty:
     )
     ct.update_layout(template="plotly_white", xaxis_tickangle=-30)
     st.plotly_chart(ct, use_container_width=True)
+
+    st.plotly_chart(
+        plot_animated_monthly_category(
+            filtered_df, "CAUSAACCI", "Evolución mensual animada de causas presuntas (2025)"
+        ),
+        use_container_width=True,
+    )
