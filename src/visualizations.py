@@ -111,3 +111,86 @@ def plot_treemap(
     )
     fig.update_layout(template="plotly_white")
     return fig
+
+
+VEHICLE_IMAGE_URLS: dict[str, str] = {
+    "AUTOMOVIL": "https://cdn-icons-png.flaticon.com/128/744/744465.png",
+    "CAMIONETA": "https://cdn-icons-png.flaticon.com/128/3097/3097180.png",
+    "MOTOCICLET": "https://cdn-icons-png.flaticon.com/128/3097/3097144.png",
+    "CAMION": "https://cdn-icons-png.flaticon.com/128/2769/2769339.png",
+    "PASCAMION": "https://cdn-icons-png.flaticon.com/128/3448/3448339.png",
+    "MICROBUS": "https://cdn-icons-png.flaticon.com/128/3097/3097136.png",
+    "OMNIBUS": "https://cdn-icons-png.flaticon.com/128/3448/3448339.png",
+    "CAMPASAJ": "https://cdn-icons-png.flaticon.com/128/3097/3097136.png",
+    "BICICLETA": "https://cdn-icons-png.flaticon.com/128/2972/2972185.png",
+    "TRACTOR": "https://cdn-icons-png.flaticon.com/128/2318/2318471.png",
+    "FERROCARRI": "https://cdn-icons-png.flaticon.com/128/3097/3097150.png",
+    "TRANVIA": "https://cdn-icons-png.flaticon.com/128/3097/3097150.png",
+    "OTROVEHIC": "https://cdn-icons-png.flaticon.com/128/744/744465.png",
+}
+
+
+def plot_animated_monthly_vehicles(df: pd.DataFrame) -> go.Figure:
+    """Gráfica animada mes a mes de unidades involucradas por tipo de vehículo (ejecución en cliente)."""
+    from src.data_loader import MESES_ES, VEHICLE_COLUMNS, VEHICLE_LABELS
+
+    veh_cols = [c for c in VEHICLE_COLUMNS if c in df.columns]
+    if df.empty or not veh_cols or "MES" not in df.columns:
+        return go.Figure()
+
+    grouped = df.groupby("MES", observed=True)[veh_cols].sum().reset_index()
+    melted = grouped.melt(id_vars="MES", var_name="Codigo", value_name="Unidades")
+    melted["Tipo_Vehiculo"] = melted["Codigo"].map(lambda c: VEHICLE_LABELS.get(c, c))
+    melted["Mes"] = melted["MES"].map(MESES_ES)
+    melted = melted.sort_values(["MES", "Unidades"], ascending=[True, True])
+
+    max_val = max(int(melted["Unidades"].max()) * 1.1, 10)
+    fig = px.bar(
+        melted,
+        x="Unidades",
+        y="Tipo_Vehiculo",
+        orientation="h",
+        animation_frame="Mes",
+        animation_group="Tipo_Vehiculo",
+        range_x=[0, max_val],
+        color="Tipo_Vehiculo",
+        title="Evolución mensual animada por tipo de vehículo (2025)",
+        color_discrete_sequence=PALETTE,
+    )
+    fig.update_layout(template="plotly_white", showlegend=False, yaxis_title="", height=520)
+    return fig
+
+
+def plot_animated_monthly_entities(df: pd.DataFrame, top_n: int = 10) -> go.Figure:
+    """Gráfica animada mes a mes del Top N de entidades con más siniestros."""
+    from src.data_loader import MESES_ES
+
+    if df.empty or not {"MES", "ENTIDAD"}.issubset(df.columns):
+        return go.Figure()
+
+    top_ents = df["ENTIDAD"].value_counts().head(top_n).index.tolist()
+    sub = df[df["ENTIDAD"].isin(top_ents)]
+    grouped = (
+        sub.groupby(["MES", "ENTIDAD"], as_index=False, observed=True)
+        .size()
+        .rename(columns={"size": "Siniestros"})
+    )
+    grouped["Mes"] = grouped["MES"].map(MESES_ES)
+    grouped["ENTIDAD"] = grouped["ENTIDAD"].astype(str)
+    grouped = grouped.sort_values(["MES", "Siniestros"], ascending=[True, True])
+
+    max_val = max(int(grouped["Siniestros"].max()) * 1.1, 10)
+    fig = px.bar(
+        grouped,
+        x="Siniestros",
+        y="ENTIDAD",
+        orientation="h",
+        animation_frame="Mes",
+        animation_group="ENTIDAD",
+        range_x=[0, max_val],
+        color="ENTIDAD",
+        title=f"Evolución mensual animada: Top {top_n} entidades (2025)",
+        color_discrete_sequence=PALETTE,
+    )
+    fig.update_layout(template="plotly_white", showlegend=False, yaxis_title="", height=460)
+    return fig

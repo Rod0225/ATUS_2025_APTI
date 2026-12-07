@@ -4,7 +4,12 @@ import streamlit as st
 from src.analysis import aggregate_by_entity, aggregate_by_month, aggregate_by_municipality
 from src.metrics import KPI_EXPLANATIONS, compute_national_kpis
 from src.ui_helpers import get_datasets, render_global_sidebar
-from src.visualizations import plot_distribution_pie_or_bar, plot_horizontal_bar, plot_monthly_trend
+from src.visualizations import (
+    plot_animated_monthly_entities,
+    plot_distribution_pie_or_bar,
+    plot_horizontal_bar,
+    plot_monthly_trend,
+)
 
 st.set_page_config(page_title="Resumen Nacional", layout="wide")
 st.title("Resumen Nacional de Siniestros Viales (2025)")
@@ -51,3 +56,7 @@ with col_d:
             plot_horizontal_bar(mun_df, "Siniestros", "Etiqueta", "Top 15 municipios (CVEGEO)"),
             use_container_width=True,
         )
+
+if not filtered_df.empty:
+    st.subheader("Evolución mensual animada por entidad")
+    st.plotly_chart(plot_animated_monthly_entities(filtered_df, top_n=10), use_container_width=True)
